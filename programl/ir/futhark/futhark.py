@@ -35,7 +35,7 @@ import shutil
 import subprocess
 import tempfile
 from pathlib import Path
-from typing import List, Optional
+from typing import List, Optional, Union
 
 from programl.exceptions import GraphCreationError
 from programl.ir.futhark import ir_parser
@@ -76,6 +76,7 @@ def from_futhark(
     module_name: str = "futhark",
     futhark_binary: Optional[str] = None,
     timeout: int = 300,
+    import_dir: Optional[Union[str, Path]] = None,
 ) -> ProgramGraph:
     """Construct a Program Graph from a string of Futhark code.
 
@@ -112,6 +113,9 @@ def from_futhark(
     :param timeout: The maximum number of seconds to wait for the ``futhark``
         invocation before raising an error.
 
+    :param import_dir: A directory whose ``.fut`` files are made available to
+        ``import`` declarations in :code:`src`.
+
     :return: A :code:`programl.ProgramGraph` instance.
 
     :raises GraphCreationError: If compilation or graph construction fails.
@@ -121,6 +125,9 @@ def from_futhark(
     futhark_binary = futhark_binary or find_futhark() or "futhark"
 
     with tempfile.TemporaryDirectory(prefix="programl_futhark_") as tmpdir:
+        if import_dir is not None:
+            for imported in Path(import_dir).glob("*.fut"):
+                shutil.copy(imported, tmpdir)
         src_path = Path(tmpdir) / "input.fut"
         src_path.write_text(src, encoding="utf-8")
 

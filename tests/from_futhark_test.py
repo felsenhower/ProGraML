@@ -258,5 +258,16 @@ def test_entry_param_index_tags_real_surface_params():
     assert type_text_by_var[untagged[0]] == "i64"
 
 
+def test_import_dir_resolves_imports(tmp_path):
+    (tmp_path / "helper.fut").write_text("def double (x: i32): i32 = x * 2\n")
+    src = 'import "helper"\n\ndef main (n: i32): i32 = double n\n'
+
+    with pytest.raises(pg.GraphCreationError):
+        pg.from_futhark(src)
+
+    graph = pg.from_futhark(src, import_dir=tmp_path)
+    assert any(f.name == "entry_main" for f in graph.function)
+
+
 if __name__ == "__main__":
     main()
