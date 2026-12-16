@@ -175,8 +175,8 @@ vendor-stdlib-headers: bazel-build
 	$(PYTHON) tools/vendor_stdlib_headers.py $(VENDOR_HEADERS_CXX) $(LIBSTDCXX_HEADERS_DEST)
 
 # The Futhark compiler is a static binary that is bundled into the wheel.
-FUTHARK_VERSION ?= 0.27.1
-FUTHARK_SHA256 ?= 11248f098643487627f69695be29d96dee351a56d3f27f3715da7cf0638a0b8f
+FUTHARK_VERSION ?= 0.30.1
+FUTHARK_SHA256 ?= 82815151732cce19fea75e49a6a4c354a7a8137a90e9dcb62ebc3cc5f0658612
 FUTHARK_TARBALL := futhark-$(FUTHARK_VERSION)-linux-x86_64.tar.xz
 FUTHARK_URL := https://github.com/diku-dk/futhark/releases/download/v$(FUTHARK_VERSION)/$(FUTHARK_TARBALL)
 FUTHARK_DEST := $(PY_PACKAGE_RUNFILES)/programl/programl/bin/futhark

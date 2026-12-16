@@ -357,6 +357,13 @@ class _Parser:
             raise FutharkIRParseError(f"Expected {text!r} but got {t.text!r}")
         return t.text
 
+    def _expect_name(self) -> str:
+        """Expect an identifier, either bare or as a quoted string."""
+        t = self._advance()
+        if t.kind not in ("word", "string"):
+            raise FutharkIRParseError(f"Expected an identifier but got {t.text!r}")
+        return t.text
+
     def at_eof(self) -> bool:
         return self._i >= len(self._tokens)
 
@@ -470,7 +477,8 @@ class _Parser:
         self._expect("{")
         if self._peek_text() != "}":
             while True:
-                param_names.append(self._expect_word())
+                # Futhark >= 0.30 quotes the parameter names: `"a": []f64`.
+                param_names.append(self._expect_name())
                 self._expect(":")
                 self._skip_type_value()
                 if self._peek_text() == ",":
@@ -737,6 +745,10 @@ class _Parser:
 
     def _parse_if(self) -> If:
         self._expect_word("if")
+        # An optional `<fallback>`/`<equiv>` annotation (the `IfSort`) precedes the condition.
+        nxt = self._peek()
+        if nxt is not None and nxt.kind == "word" and nxt.text.startswith("<") and nxt.text.endswith(">"):
+            self._advance()
         cond = self._parse_expr()
         self._expect_word("then")
         then_body = self._parse_branch_body()
